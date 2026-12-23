@@ -1,0 +1,28 @@
+# Donos do código por squad. No CODEOWNERS, a ÚLTIMA regra que casa com o caminho vence,
+# por isso o padrão (Plataforma) vem primeiro e as regras específicas depois.
+#
+# Arquivo ILUSTRATIVO, com times fictícios: mostra como a divisão ficaria se este app tivesse um repositório próprio.
+# O GitHub só lê o CODEOWNERS da raiz do repositório, então aqui ele não tem efeito.
+
+# Plataforma: app, shared, header, tema, 404, mocks, configs, CI e docs
+*                                   @fsd-mini-loja/plataforma
+
+# Squad Catálogo
+/src/pages/catalog/                 @fsd-mini-loja/squad-catalogo
+/src/widgets/catalog/               @fsd-mini-loja/squad-catalogo
+/src/features/catalog/              @fsd-mini-loja/squad-catalogo
+/src/entities/product/              @fsd-mini-loja/squad-catalogo
+
+# Squad Checkout
+/src/pages/checkout/                @fsd-mini-loja/squad-checkout
+/src/widgets/checkout/              @fsd-mini-loja/squad-checkout
+/src/features/checkout/             @fsd-mini-loja/squad-checkout
+/src/entities/cart/                 @fsd-mini-loja/squad-checkout
+
+# Squad Conta
+/src/pages/account/                 @fsd-mini-loja/squad-conta
+/src/features/account/              @fsd-mini-loja/squad-conta
+/src/entities/user/                 @fsd-mini-loja/squad-conta
+
+# API cruzada: mudar o que product expõe para cart exige as duas squads
+/src/entities/product/@x/cart.ts    @fsd-mini-loja/squad-catalogo @fsd-mini-loja/squad-checkout

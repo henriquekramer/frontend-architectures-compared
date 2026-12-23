@@ -1,0 +1,9 @@
+# O pnpm exige uma decisão explícita sobre scripts de instalação.
+# O postinstall do MSW só atualiza o worker; aqui o worker é gerado uma vez e versionado.
+allowBuilds:
+  msw: false
+
+# eslint-plugin-react-hooks@7 declara aceitar zod-validation-error ^3.5 || ^4,
+# mas importa o subpath "v4", que só existe na 4.x.
+overrides:
+  zod-validation-error: ^4.0.2

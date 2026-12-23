@@ -1,0 +1,59 @@
+diff --git a/apps/modular-monolith/src/app/layout/Header.tsx b/apps/modular-monolith/src/app/layout/Header.tsx
+index 4cd74f7..0342657 100644
+--- a/apps/modular-monolith/src/app/layout/Header.tsx
++++ b/apps/modular-monolith/src/app/layout/Header.tsx
+@@ -2,6 +2,8 @@ import { Link } from 'react-router'
+ import { UserMenu } from '@/modules/account'
+ import { SearchBox } from '@/modules/catalog'
+ import { CartBadge } from '@/modules/checkout'
++// VIOLAÇÃO (demo): arquivo interno do checkout, fora da API pública (index.ts).
++import { calculateCartTotals } from '@/modules/checkout/model/totals'
+ import { paths } from '@/shared/routes'
+ import { ThemeToggle } from '@/shared/theme'
+ import styles from './Header.module.css'
+@@ -13,7 +15,7 @@ import styles from './Header.module.css'
+  */
+ export function Header() {
+   return (
+-    <header className={styles.header}>
++    <header className={styles.header} data-empty-cart-items={calculateCartTotals([]).itemCount}>
+       <div className={styles.content}>
+         <Link to={paths.catalog()} className={styles.logo}>
+           Mini Loja
+diff --git a/apps/modular-monolith/src/modules/checkout/pages/CartPage.tsx b/apps/modular-monolith/src/modules/checkout/pages/CartPage.tsx
+index ec61fde..8af2e2f 100644
+--- a/apps/modular-monolith/src/modules/checkout/pages/CartPage.tsx
++++ b/apps/modular-monolith/src/modules/checkout/pages/CartPage.tsx
+@@ -1,9 +1,12 @@
++// VIOLAÇÃO (demo): checkout → catalog não está em moduleDependencies e fecharia um ciclo com catalog → checkout.
++import { SearchBox } from '@/modules/catalog'
+ import { CartSummary } from '../components/CartSummary'
+ 
+ export function CartPage() {
+   return (
+     <>
+       <h1>Carrinho</h1>
++      <SearchBox />
+       <CartSummary />
+     </>
+   )
+diff --git a/apps/modular-monolith/src/shared/api/http-client.ts b/apps/modular-monolith/src/shared/api/http-client.ts
+index c9a201a..a57f3f0 100644
+--- a/apps/modular-monolith/src/shared/api/http-client.ts
++++ b/apps/modular-monolith/src/shared/api/http-client.ts
+@@ -1,4 +1,6 @@
+ import { env } from '@/shared/config'
++// VIOLAÇÃO (demo): shared não pode importar módulos; o token deveria chegar por configureHttpClient.
++import { getSessionToken } from '@/modules/account'
+ import { ApiError } from './api-error'
+ 
+ type HttpClientConfig = {
+@@ -11,7 +13,7 @@ type HttpClientConfig = {
+  * Quem sabe de onde vem o token e o que fazer num 401 é o shell (app), que chama configureHttpClient no bootstrap.
+  */
+ let config: HttpClientConfig = {
+-  getToken: () => null,
++  getToken: getSessionToken,
+   onUnauthorized: () => {},
+ }
+ 

@@ -1,0 +1,66 @@
+diff --git a/apps/clean/src/application/catalog/list-products.ts b/apps/clean/src/application/catalog/list-products.ts
+index 3f4d0b1..0a70a0e 100644
+--- a/apps/clean/src/application/catalog/list-products.ts
++++ b/apps/clean/src/application/catalog/list-products.ts
+@@ -1,3 +1,4 @@
++import { paths } from '@/presentation/app/paths'
+ import type { ProductRepository } from './ports'
+ import type { CatalogUseCases } from './use-cases'
+ 
+@@ -6,3 +7,6 @@ export const listProducts =
+   ({ productRepository }: { productRepository: ProductRepository }): CatalogUseCases['listProducts'] =>
+   (filter) =>
+     productRepository.list(filter)
++
++/** ❌ Violação 3: a aplicação importa uma camada de fora (as URLs são da presentation). */
++export const catalogUrl = paths.catalog
+diff --git a/apps/clean/src/domain/cart/totals.ts b/apps/clean/src/domain/cart/totals.ts
+index 470ab7b..449afbf 100644
+--- a/apps/clean/src/domain/cart/totals.ts
++++ b/apps/clean/src/domain/cart/totals.ts
+@@ -1,3 +1,4 @@
++import type { QueryKey } from '@tanstack/react-query'
+ import type { Cents } from '@/domain/shared/money'
+ import type { CartItem } from './cart'
+ 
+@@ -19,3 +20,6 @@ export function calculateCartTotals(items: CartItem[]): CartTotals {
+     { itemCount: 0, itemsTotalInCents: 0 },
+   )
+ }
++
++/** ❌ Violação 2: o domínio passa a depender de uma biblioteca de cache da presentation. */
++export type CartTotalsQueryKey = QueryKey
+diff --git a/apps/clean/src/domain/pricing/coupon.ts b/apps/clean/src/domain/pricing/coupon.ts
+index 27890fc..2f2b461 100644
+--- a/apps/clean/src/domain/pricing/coupon.ts
++++ b/apps/clean/src/domain/pricing/coupon.ts
+@@ -29,9 +29,10 @@ export function normalizeCouponCode(code: string): string {
+   return code.trim().toUpperCase()
+ }
+ 
+-/** O "agora" vem de fora (port Clock): o domínio nunca lê o relógio. */
++/** ❌ Violação 4: relógio escondido. O "agora" recebido é ignorado, e a data vem de new Date(). */
+ export function isExpired(coupon: Coupon, now: number): boolean {
+-  return coupon.expiresAt !== undefined && coupon.expiresAt <= now
++  void now
++  return coupon.expiresAt !== undefined && coupon.expiresAt <= new Date().getTime()
+ }
+ 
+ /**
+diff --git a/apps/clean/src/presentation/cart/CartPage.tsx b/apps/clean/src/presentation/cart/CartPage.tsx
+index 91c69fd..6eb0009 100644
+--- a/apps/clean/src/presentation/cart/CartPage.tsx
++++ b/apps/clean/src/presentation/cart/CartPage.tsx
+@@ -1,3 +1,4 @@
++import { HttpCartRepository } from '@/infrastructure/cart/http-cart-repository'
+ import { CartSummary } from './CartSummary'
+ 
+ export function CartPage() {
+@@ -8,3 +9,7 @@ export function CartPage() {
+     </>
+   )
+ }
++
++/** ❌ Violação 1: a tela cria o adapter em vez de pedir o caso de uso por useUseCases(). */
++export const createCartRepository = (http: ConstructorParameters<typeof HttpCartRepository>[0]) =>
++  new HttpCartRepository(http)

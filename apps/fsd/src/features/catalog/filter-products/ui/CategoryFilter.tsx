@@ -1,0 +1,28 @@
+import { useSearchParams } from 'react-router'
+import { useCategoriesQuery } from '@/entities/product'
+import { readCategory, withCategory } from '../model/category-param'
+import styles from './CategoryFilter.module.css'
+
+export function CategoryFilter() {
+  const [params, setParams] = useSearchParams()
+  const categories = useCategoriesQuery()
+
+  return (
+    <label className={styles.filter}>
+      <span>Categoria</span>
+      <select
+        className={styles.select}
+        value={readCategory(params)}
+        disabled={categories.isPending}
+        onChange={(event) => setParams(withCategory(params, event.target.value))}
+      >
+        <option value="">Todas</option>
+        {categories.data?.map((category) => (
+          <option key={category.id} value={category.id}>
+            {category.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}

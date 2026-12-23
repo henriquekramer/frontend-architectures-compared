@@ -1,0 +1,148 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: fsd
+            boundaries: Fronteiras do FSD (steiger)
+            script: lint:fsd
+          - app: modular-monolith
+            boundaries: Fronteiras entre módulos
+            script: lint:boundaries
+          - app: clean
+            boundaries: Regra de dependência (camadas e pureza do centro)
+            script: lint:boundaries
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Lê a versão do pnpm do campo "packageManager" do package.json do app
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: apps/${{ matrix.app }}/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: apps/${{ matrix.app }}/pnpm-lock.yaml
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: ${{ matrix.boundaries }}
+        run: pnpm ${{ matrix.script }}
+
+      - name: ESLint
+        run: pnpm lint
+
+      - name: Testes
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+  # O app em FSD não tem suíte própria: a do monolito roda contra o build dele
+  e2e-fsd:
+    name: e2e (fsd)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: apps/fsd/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: |
+            apps/fsd/pnpm-lock.yaml
+            apps/modular-monolith/pnpm-lock.yaml
+
+      - name: Build do app em FSD com mocks
+        working-directory: apps/fsd
+        env:
+          VITE_ENABLE_MOCKS: 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Instalar a suíte e o Chromium
+        working-directory: apps/modular-monolith
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+
+      - name: Testes E2E
+        env:
+          E2E_BASE_URL: http://localhost:4173
+        run: |
+          (cd apps/fsd && pnpm preview --port 4173 --strictPort) &
+          curl --silent --fail --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused "$E2E_BASE_URL"
+          cd apps/modular-monolith && pnpm e2e
+
+  e2e:
+    name: e2e (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [modular-monolith, clean]
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # A comparação só é justa se a suíte do escopo comum for a mesma
+      - name: Suíte compartilhada continua idêntica
+        working-directory: apps
+        run: diff -r --exclude=README.md --exclude=promotions.spec.ts modular-monolith/e2e clean/e2e
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: apps/${{ matrix.app }}/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: apps/${{ matrix.app }}/pnpm-lock.yaml
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      - name: Instalar o Chromium do Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      # O webServer do Playwright faz o build com mocks (--mode e2e) e sobe o preview
+      - name: Testes E2E
+        run: pnpm e2e
+
+      - name: Relatório do Playwright
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report-${{ matrix.app }}
+          path: apps/${{ matrix.app }}/playwright-report
+          retention-days: 7

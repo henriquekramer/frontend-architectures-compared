@@ -1,0 +1,12 @@
+# O pnpm exige uma decisão explícita sobre scripts de instalação.
+# msw: o postinstall só atualiza o worker; aqui o worker é gerado uma vez e versionado.
+# unrs-resolver: usado pelo eslint-import-resolver-typescript; o binário já vem pronto
+# como dependência opcional, então o script de instalação não é necessário.
+allowBuilds:
+  msw: false
+  unrs-resolver: false
+
+# eslint-plugin-react-hooks@7 declara aceitar zod-validation-error ^3.5 || ^4,
+# mas importa o subpath "v4", que só existe na 4.x.
+overrides:
+  zod-validation-error: ^4.0.2

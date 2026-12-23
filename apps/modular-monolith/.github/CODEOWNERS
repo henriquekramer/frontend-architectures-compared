@@ -1,0 +1,21 @@
+# Donos do código por squad. No CODEOWNERS, a ÚLTIMA regra que casa com o caminho vence,
+# por isso o padrão (Plataforma) vem primeiro e as regras específicas depois.
+#
+# Arquivo ILUSTRATIVO, com times fictícios: mostra como a divisão ficaria se este app tivesse um repositório próprio.
+# O GitHub só lê o CODEOWNERS da raiz do repositório, então aqui ele não tem efeito.
+
+# Plataforma: shell (src/app), shared, mocks, e2e, configs, CI e docs
+*                                     @mini-loja-modular/plataforma
+
+# Módulos de domínio: cada um tem uma squad dona
+/src/modules/catalog/                 @mini-loja-modular/squad-catalogo
+/src/modules/checkout/                @mini-loja-modular/squad-checkout
+/src/modules/account/                 @mini-loja-modular/squad-conta
+
+# A API pública de um módulo é um contrato: mudar exige o dono E a Plataforma
+/src/modules/catalog/index.ts         @mini-loja-modular/squad-catalogo @mini-loja-modular/plataforma
+/src/modules/checkout/index.ts        @mini-loja-modular/squad-checkout @mini-loja-modular/plataforma
+/src/modules/account/index.ts         @mini-loja-modular/squad-conta @mini-loja-modular/plataforma
+
+# O grafo de dependências entre módulos vive aqui: nova aresta é decisão de arquitetura
+/eslint.config.js                     @mini-loja-modular/plataforma

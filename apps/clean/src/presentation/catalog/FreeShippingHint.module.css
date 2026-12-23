@@ -1,0 +1,5 @@
+.hint {
+  margin: 0;
+  color: var(--color-success);
+  font-size: 0.875rem;
+}

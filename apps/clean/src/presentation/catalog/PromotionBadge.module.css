@@ -1,0 +1,9 @@
+.badge {
+  align-self: flex-start;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--color-success);
+  color: var(--color-primary-contrast);
+  font-size: 0.75rem;
+  font-weight: 600;
+}

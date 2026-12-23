@@ -1,0 +1,74 @@
+diff --git a/apps/fsd/src/entities/product/ui/ProductCard.tsx b/apps/fsd/src/entities/product/ui/ProductCard.tsx
+index 968a8ed..bda394e 100644
+--- a/apps/fsd/src/entities/product/ui/ProductCard.tsx
++++ b/apps/fsd/src/entities/product/ui/ProductCard.tsx
+@@ -1,5 +1,7 @@
+ import type { ReactNode } from 'react'
+ import { Link } from 'react-router'
++// ❌ VIOLAÇÃO 1: entidade importando uma feature (camada de cima)
++import { AddToCartButton } from '@/features/checkout/add-to-cart'
+ import { paths } from '@/shared/routes'
+ import type { Product } from '../model/types'
+ import styles from './ProductCard.module.css'
+@@ -22,7 +24,7 @@ export function ProductCard({ product, actions }: ProductCardProps) {
+         <h3 className={styles.name}>{product.name}</h3>
+       </Link>
+       <ProductPrice priceInCents={product.priceInCents} />
+-      {actions && <div className={styles.actions}>{actions}</div>}
++      <div className={styles.actions}>{actions ?? <AddToCartButton productId={product.id} />}</div>
+     </article>
+   )
+ }
+diff --git a/apps/fsd/src/features/checkout/remove-item/ui/RemoveFromCartButton.tsx b/apps/fsd/src/features/checkout/remove-item/ui/RemoveFromCartButton.tsx
+index c0c806a..d9a3cb6 100644
+--- a/apps/fsd/src/features/checkout/remove-item/ui/RemoveFromCartButton.tsx
++++ b/apps/fsd/src/features/checkout/remove-item/ui/RemoveFromCartButton.tsx
+@@ -1,3 +1,5 @@
++// ❌ VIOLAÇÃO 2: cross-import entre slices da mesma camada (features → features)
++import { AddToCartButton } from '@/features/checkout/add-to-cart'
+ import { Button } from '@/shared/ui'
+ import { useRemoveFromCart } from '../model/use-remove-from-cart'
+ 
+@@ -8,6 +10,7 @@ export function RemoveFromCartButton({ productId }: { productId: string }) {
+       <Button variant="ghost" disabled={mutation.isPending} onClick={() => mutation.mutate(productId)}>
+         Remover
+       </Button>
++      {mutation.isSuccess && <AddToCartButton productId={productId} />}
+       {mutation.isError && <span role="alert">{mutation.error.message}</span>}
+     </>
+   )
+diff --git a/apps/fsd/src/widgets/header/ui/Header.tsx b/apps/fsd/src/widgets/header/ui/Header.tsx
+index 664c279..c03d47b 100644
+--- a/apps/fsd/src/widgets/header/ui/Header.tsx
++++ b/apps/fsd/src/widgets/header/ui/Header.tsx
+@@ -1,9 +1,12 @@
+ import { Link } from 'react-router'
+-import { CartBadge } from '@/entities/cart'
++import { CartBadge, useCartQuery } from '@/entities/cart'
++// ❌ VIOLAÇÃO 3: import de arquivo interno, pulando o index.ts do slice
++import { calculateCartTotals } from '@/entities/cart/model/totals'
+ import { UserAvatar, useSessionStore } from '@/entities/user'
+ import { LogoutButton } from '@/features/account/logout'
+ import { SearchProductsForm } from '@/features/catalog/search-products'
+ import { ThemeToggle } from '@/features/toggle-theme'
++import { formatCurrency } from '@/shared/lib'
+ import { paths } from '@/shared/routes'
+ import styles from './Header.module.css'
+ 
+@@ -13,6 +16,8 @@ import styles from './Header.module.css'
+  */
+ export function Header() {
+   const user = useSessionStore((state) => state.user)
++  const cart = useCartQuery()
++  const subtotal = calculateCartTotals(cart.data?.items ?? []).subtotalInCents
+ 
+   return (
+     <header className={styles.header}>
+@@ -23,6 +28,7 @@ export function Header() {
+         <SearchProductsForm />
+         <nav className={styles.nav} aria-label="Principal">
+           <CartBadge />
++          <span>{formatCurrency(subtotal)}</span>
+           {user ? (
+             <>
+               <Link to={paths.profile()} className={styles.userLink}>

@@ -1,0 +1,30 @@
+# Arquivo ILUSTRATIVO, com times fictícios: mostra como a divisão ficaria se este app tivesse um repositório próprio.
+# O GitHub só lê o CODEOWNERS da raiz do repositório, então aqui ele não tem efeito.
+# A última regra que casa com o caminho vence: a Plataforma é a dona padrão e as squads vêm depois.
+# Com as camadas no topo, cada squad aparece em até 5 pastas (ver docs/arquitetura/squads-e-ownership.md).
+
+*                                   @clean-mini-loja/plataforma
+
+# Catálogo
+/src/domain/catalog/                @clean-mini-loja/squad-catalogo
+/src/application/catalog/           @clean-mini-loja/squad-catalogo
+/src/infrastructure/catalog/        @clean-mini-loja/squad-catalogo
+/src/presentation/catalog/          @clean-mini-loja/squad-catalogo
+/src/main/compose-catalog.ts        @clean-mini-loja/squad-catalogo
+
+# Checkout (carrinho e preço)
+/src/domain/cart/                   @clean-mini-loja/squad-checkout
+/src/domain/pricing/                @clean-mini-loja/squad-checkout
+/src/application/cart/              @clean-mini-loja/squad-checkout
+/src/application/pricing/           @clean-mini-loja/squad-checkout
+/src/infrastructure/cart/           @clean-mini-loja/squad-checkout
+/src/infrastructure/pricing/        @clean-mini-loja/squad-checkout
+/src/presentation/cart/             @clean-mini-loja/squad-checkout
+/src/main/compose-checkout.ts       @clean-mini-loja/squad-checkout
+
+# Conta
+/src/domain/account/                @clean-mini-loja/squad-conta
+/src/application/account/           @clean-mini-loja/squad-conta
+/src/infrastructure/account/        @clean-mini-loja/squad-conta
+/src/presentation/account/          @clean-mini-loja/squad-conta
+/src/main/compose-account.ts        @clean-mini-loja/squad-conta
